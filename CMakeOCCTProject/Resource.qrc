@@ -1,0 +1,10 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>icons/cad.png</file>
+        <file>icons/edge-selection.svg</file>
+        <file>icons/face-selection.svg</file>
+        <file>icons/vertex-selection.svg</file>
+        <file>icons/view-select.svg</file>
+        <file>icons/box.svg</file>
+    </qresource>
+</RCC>

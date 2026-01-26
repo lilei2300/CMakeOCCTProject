@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>LILEI-OCCTDemo</string>
+  </property>
+  <property name="windowIcon">
+   <iconset>
+    <normaloff>:/Resources/lamp.png</normaloff>:/Resources/lamp.png</iconset>
+  </property>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QGridLayout" name="gridLayout"/>
+  </widget>
+  <widget class="QToolBar" name="toolBar_2">
+   <property name="windowTitle">
+    <string>toolBar_2</string>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>RightToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+  </widget>
+  <action name="actionExit">
+   <property name="text">
+    <string>Exit</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Q</string>
+   </property>
+  </action>
+  <action name="actionZoom">
+   <property name="checkable">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/Zoom.png</normaloff>:/Resources/Zoom.png</iconset>
+   </property>
+   <property name="text">
+    <string>Zoom</string>
+   </property>
+  </action>
+  <action name="actionPan">
+   <property name="checkable">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/Pan.png</normaloff>:/Resources/Pan.png</iconset>
+   </property>
+   <property name="text">
+    <string>Pan</string>
+   </property>
+  </action>
+  <action name="actionRotate">
+   <property name="checkable">
+    <bool>false</bool>
+   </property>
+   <property name="checked">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/Rotate.png</normaloff>:/Resources/Rotate.png</iconset>
+   </property>
+   <property name="text">
+    <string>Rotate</string>
+   </property>
+  </action>
+  <action name="actionReset">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/Home.png</normaloff>:/Resources/Home.png</iconset>
+   </property>
+   <property name="text">
+    <string>Reset</string>
+   </property>
+  </action>
+  <action name="actionFitAll">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/FitAll.png</normaloff>:/Resources/FitAll.png</iconset>
+   </property>
+   <property name="text">
+    <string>FitAll</string>
+   </property>
+  </action>
+  <action name="actionAbout">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/lamp.png</normaloff>:/Resources/lamp.png</iconset>
+   </property>
+   <property name="text">
+    <string>About</string>
+   </property>
+  </action>
+  <action name="actionBox">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/Home.png</normaloff>:/Resources/Home.png</iconset>
+   </property>
+   <property name="text">
+    <string>Box</string>
+   </property>
+  </action>
+  <action name="actionCone">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/cone.png</normaloff>:/Resources/cone.png</iconset>
+   </property>
+   <property name="text">
+    <string>Cone</string>
+   </property>
+  </action>
+  <action name="actionSphere">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/sphere.png</normaloff>:/Resources/sphere.png</iconset>
+   </property>
+   <property name="text">
+    <string>Sphere</string>
+   </property>
+  </action>
+  <action name="actionCylinder">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/cylinder.png</normaloff>:/Resources/cylinder.png</iconset>
+   </property>
+   <property name="text">
+    <string>Cylinder</string>
+   </property>
+  </action>
+  <action name="actionTorus">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/torus.png</normaloff>:/Resources/torus.png</iconset>
+   </property>
+   <property name="text">
+    <string>Torus</string>
+   </property>
+  </action>
+  <action name="actionFillet">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/fillet.png</normaloff>:/Resources/fillet.png</iconset>
+   </property>
+   <property name="text">
+    <string>Fillet</string>
+   </property>
+  </action>
+  <action name="actionChamfer">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/chamfer.png</normaloff>:/Resources/chamfer.png</iconset>
+   </property>
+   <property name="text">
+    <string>Chamfer</string>
+   </property>
+  </action>
+  <action name="actionExtrude">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/extrude.png</normaloff>:/Resources/extrude.png</iconset>
+   </property>
+   <property name="text">
+    <string>Extrude</string>
+   </property>
+  </action>
+  <action name="actionRevolve">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/revolve.png</normaloff>:/Resources/revolve.png</iconset>
+   </property>
+   <property name="text">
+    <string>Rovelve</string>
+   </property>
+  </action>
+  <action name="actionLoft">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/loft.png</normaloff>:/Resources/loft.png</iconset>
+   </property>
+   <property name="text">
+    <string>Loft</string>
+   </property>
+  </action>
+  <action name="actionCut">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/cut.png</normaloff>:/Resources/cut.png</iconset>
+   </property>
+   <property name="text">
+    <string>Cut</string>
+   </property>
+  </action>
+  <action name="actionFuse">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/fuse.png</normaloff>:/Resources/fuse.png</iconset>
+   </property>
+   <property name="text">
+    <string>Fuse</string>
+   </property>
+  </action>
+  <action name="actionCommon">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/common.png</normaloff>:/Resources/common.png</iconset>
+   </property>
+   <property name="text">
+    <string>Common</string>
+   </property>
+  </action>
+  <action name="actionHelix">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/helix.png</normaloff>:/Resources/helix.png</iconset>
+   </property>
+   <property name="text">
+    <string>Helix</string>
+   </property>
+  </action>
+  <action name="actionreadIGS">
+   <property name="text">
+    <string>readIGS</string>
+   </property>
+  </action>
+  <action name="actionreadSTEP">
+   <property name="text">
+    <string>readSTEP</string>
+   </property>
+  </action>
+  <action name="actionMesh">
+   <property name="icon">
+    <iconset>
+     <normaloff>:/Resources/mesh.ico</normaloff>:/Resources/mesh.ico</iconset>
+   </property>
+   <property name="text">
+    <string>Mesh</string>
+   </property>
+  </action>
+ </widget>
+ <layoutdefault spacing="6" margin="11"/>
+ <resources>
+  <include location="resource.qrc"/>
+ </resources>
+ <connections/>
+</ui>
