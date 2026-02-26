@@ -1,16 +1,25 @@
-#include "MainWindow.h"
 #include <QApplication>
-#include <memory>
-#include "CommandRegistry.hpp"  // »ñÈ¡×¢²á±í
-#include "Params.hpp"           // ÓÃÓÚ´«²Î
-#include <TopoDS_Shape.hxx>     // OCCT ÀàĞÍ£¨Èç¹ûÄãÓÃÖµÓïÒå£¬¾Í²»ĞèÒªÖ¸Õë£©
-
-
+#include <SingleApplication.h> // è‡ªåŠ¨èƒ½æ‰¾åˆ°
+#include "MainWindow.h"
 
 int main(int argc, char* argv[])
 {
-	QApplication a(argc, argv);
-	MainWindow w;
-	w.showMaximized();
-	return a.exec();
+    // ç¬¬ä¸‰ä¸ªå‚æ•° true å¼€å¯ç”¨æˆ·çº§éš”ç¦»
+    SingleApplication app(argc, argv, true);
+
+    if (app.isRunning()) {
+        return 0;
+    }
+
+    MainWindow w;
+
+    // è¿æ¥ä¿¡å·ï¼šå½“æœ‰æ–°å®ä¾‹å°è¯•å¯åŠ¨æ—¶ï¼Œæ¿€æ´»å½“å‰ä¸»çª—å£
+    QObject::connect(&app, &SingleApplication::instanceStarted, &w, [&w]() {
+        w.showNormal();
+        w.raise();
+        w.activateWindow();
+        });
+
+    w.showMaximized();
+    return app.exec();
 }

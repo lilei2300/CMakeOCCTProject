@@ -40,6 +40,12 @@ set(CMAKE_AUTOUIC ON)
 # 4. 添加子目录和可执行文件
 # ========================
 add_subdirectory(view)
+add_subdirectory(src/Support)
+add_subdirectory(src/Core)
+add_subdirectory(src/Data)
+add_subdirectory(src/Tools)
+add_subdirectory(src/Interaction)
+
 
 # 使用 View/main.cpp 作为唯一入口文件，避免多重定义
 add_executable(CMakeOCCTProject 

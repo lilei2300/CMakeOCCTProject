@@ -10,6 +10,7 @@
     MyCADApplication.cpp
     SingleApplication.cpp
     LinearBoxTool.cpp
+    OCCTSketchSolver.cpp
 )
 
 target_include_directories(ViewLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

@@ -2,48 +2,49 @@
 #include <vector>
 #include <memory>
 
-// ¶¨ÒåÍ¨ÓÃµÄ¼¸ºÎÊµÌå ID
+// å®šä¹‰é€šç”¨çš„å‡ ä½•å®ä½“ ID
 using EntityId = int;
 
-// Ô¼ÊøÀàĞÍÃ¶¾Ù
+// çº¦æŸç±»å‹æšä¸¾
 enum class ConstraintType {
-    POINT_DISTANCE,   // Á½µã¾àÀë
-    HORIZONTAL,       // Ë®Æ½
-    VERTICAL,         // ´¹Ö±
-    PARALLEL,         // Æ½ĞĞ
-    PERPENDICULAR,    // ´¹Ö±
-    TANGENT,          // ÏàÇĞ
-    COINCIDENT,       // ÖØºÏ
-    // ... ÆäËûÀàĞÍ
+    POINT_DISTANCE,   // ä¸¤ç‚¹è·ç¦»
+    HORIZONTAL,       // æ°´å¹³
+    VERTICAL,         // å‚ç›´
+    PARALLEL,         // å¹³è¡Œ
+    PERPENDICULAR,    // å‚ç›´
+    TANGENT,          // ç›¸åˆ‡
+    COINCIDENT,       // é‡åˆ
+    // ... å…¶ä»–ç±»å‹
 };
 
-struct Constraint {
+// å°†é¡¹ç›®å±‚çš„çº¦æŸç»“æ„ä½“é‡å‘½åä¸º SketchConstraintï¼Œé¿å…ä¸ OCCT çš„ Constraint å†²çª
+struct SketchConstraint {
     ConstraintType type;
     EntityId id1;
     EntityId id2;
-    double value; // ¾àÀëÖµ»ò½Ç¶ÈÖµ£¬ÎŞÁ¿¸ÙÔ¼ÊøÎª 0
+    double value; // è·ç¦»å€¼æˆ–è§’åº¦å€¼ï¼Œæ— é‡çº²çº¦æŸä¸º 0
 };
 
 struct Point2D {
     double x, y;
 };
 
-// Çó½âÆ÷½Ó¿Ú
+// æ±‚è§£å™¨æ¥å£
 class ISketchSolver {
 public:
     virtual ~ISketchSolver() = default;
 
-    // Ìí¼ÓµãÊµÌå (³õÊ¼²Â²âÖµ)
+    // æ·»åŠ ç‚¹å®ä½“ (åˆå§‹çŒœæµ‹å€¼)
     virtual void AddPoint(EntityId id, double x, double y) = 0;
 
-    // Ìí¼ÓÔ¼Êø
-    virtual void AddConstraint(const Constraint& c) = 0;
+    // æ·»åŠ çº¦æŸ (ä½¿ç”¨ SketchConstraint)
+    virtual void AddConstraint(const SketchConstraint& c) = 0;
 
-    // Ö´ĞĞÇó½â
-    // ·µ»Ø true ±íÊ¾ÊÕÁ²£¬false ±íÊ¾ÎŞ½â»ò³¬Ê±
-    // solvedPoints Êä³ö½âËãºóµÄ×ø±ê
+    // æ‰§è¡Œæ±‚è§£
+    // è¿”å› true è¡¨ç¤ºæ”¶æ•›ï¼Œfalse è¡¨ç¤ºæ— è§£æˆ–è¶…æ—¶
+    // solvedPoints è¾“å‡ºè§£ç®—åçš„åæ ‡
     virtual bool Solve(std::vector<Point2D>& solvedPoints) = 0;
 
-    // Çå³ıËùÓĞÊı¾İ
+    // æ¸…é™¤æ‰€æœ‰æ•°æ®
     virtual void Clear() = 0;
 };
