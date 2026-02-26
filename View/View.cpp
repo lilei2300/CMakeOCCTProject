@@ -1,5 +1,7 @@
 #include "View.h"
 
+#include <Graphic3d_TransformPers.hxx> // 新增：用于设置 ViewCube 的持久化位置
+
 static QCursor* defCursor = nullptr;
 static QCursor* handCursor = nullptr;
 static QCursor* panCursor = nullptr;
@@ -36,7 +38,6 @@ void View::init()
 	}
 
 	Handle(OcctWindow) hWnd = new OcctWindow(this);
-	// 设置视图窗口
 	myV3dView->SetWindow(hWnd);
 	if (!hWnd->IsMapped())
 	{
@@ -47,17 +48,17 @@ void View::init()
 	{
 		Quantity_Color color1(Quantity_NOC_BLACK);
 		Quantity_Color color2(Quantity_NOC_GRAY);
-		myV3dView->SetBgGradientColors(color1 , color2 , Aspect_GFM_VER);
+		myV3dView->SetBgGradientColors(color1, color2, Aspect_GFM_VER);
 	}
 	else
 	{
-		myV3dView->SetBackgroundColor(Quantity_TOC_RGB , 33.0 / 255.0 , 40.0 / 255.0 , 48.0 / 255.0);
+		myV3dView->SetBackgroundColor(Quantity_TOC_RGB, 33.0 / 255.0, 40.0 / 255.0, 48.0 / 255.0);
 		myV3dView->SetProj(V3d_Zpos);
 	}
 
 	myV3dView->MustBeResized();
 
-	// 添加viewcube
+	// 添加 viewcube 并设置固定在窗口右上角
 	aViewCube = new AIS_ViewCube();
 	aViewCube->SetBoxTransparency(0.5);
 	Handle(Prs3d_Drawer) myDrawer = aViewCube->Attributes();
@@ -69,17 +70,35 @@ void View::init()
 	datumAspect->TextAspect(Prs3d_DP_YAxis)->SetColor(Quantity_NOC_GREEN);
 	datumAspect->TextAspect(Prs3d_DP_ZAxis)->SetColor(Quantity_NOC_BLUE);
 	myDrawer->SetDatumAspect(datumAspect);
-	aViewCube->SetTransformPersistence(new Graphic3d_TransformPers(Graphic3d_TMF_TriedronPers ,
-		Aspect_TOTP_RIGHT_UPPER ,
-		Graphic3d_Vec2i(100 , 100)));
-	myContext->Display(aViewCube , false);
+
+	aViewCube->SetTransformPersistence(new Graphic3d_TransformPers(
+		Graphic3d_TMF_TriedronPers,
+		Aspect_TOTP_RIGHT_UPPER,
+		Graphic3d_Vec2i(static_cast<Standard_Integer>(20.0 * _devPx),
+			static_cast<Standard_Integer>(20.0 * _devPx))
+	));
+
+	// 确保立即显示 viewcube
+	myContext->Display(aViewCube, Standard_True);
+
+	// 不创建 trihedron（用户暂不需要）
 
 	// 添加矩形选择框
 	myRubberBand = new AIS_RubberBand();
 	myRubberBand->SetLineType(Aspect_TOL_DASH);
 	myRubberBand->SetLineColor(Quantity_NOC_WHITE);
 
+	// 确保一次性刷新完成
+	myContext->UpdateCurrentViewer();
+
 	setShading();
+}
+
+void View::keyPressEvent(QKeyEvent* event)
+{
+	// 转发给外部监听器（交互工具）
+	emit keyPressSignal(event);
+	QWidget::keyPressEvent(event);
 }
 
 QPaintEngine* View::paintEngine() const
@@ -87,17 +106,50 @@ QPaintEngine* View::paintEngine() const
 	return nullptr;
 }
 
+// 仅移除 "用户对象"，保留 viewcube / trihedron / rubberband 等 UI 装饰
 void View::removeAll()
 {
-	myContext->RemoveAll(false);
-	if (!myContext->IsDisplayed(aViewCube))
+	qDebug() << "View::removeAll() called";
+	// 打印调用前上下文状态
+	dumpDisplayedObjects();
+
+	AIS_ListOfInteractive displayed;
+	myContext->DisplayedObjects(displayed);
+
+	// 收集需要删除的对象（避免在迭代时直接 Remove）
+	std::vector<Handle(AIS_InteractiveObject)> toRemove;
+	for (AIS_ListOfInteractive::Iterator it(displayed); it.More(); it.Next())
 	{
-		myContext->Display(aViewCube , true);
+		Handle(AIS_InteractiveObject) obj = it.Value();
+		if (obj.IsNull()) continue;
+
+		// 跳过 UI 装饰：viewcube、trihedron、rubberband 等
+		if (!Handle(AIS_ViewCube)::DownCast(obj).IsNull()) continue;
+		if (!Handle(AIS_Trihedron)::DownCast(obj).IsNull()) continue;
+		if (obj == myRubberBand) continue;
+
+		// 其它你希望视为“装饰”的对象也可以在这里过滤
+		toRemove.push_back(obj);
 	}
+
+	if (!toRemove.empty()) {
+		qDebug() << "View::removeAll: removing" << static_cast<int>(toRemove.size()) << "objects";
+	}
+	for (auto &o : toRemove)
+	{
+		myContext->Remove(o, false);
+	}
+
+	myContext->UpdateCurrentViewer();
+	// 打印调用后上下文状态
+	dumpDisplayedObjects();
 }
 
 void View::remove()
 {
+	qDebug() << "View::remove() called";
+	dumpDisplayedObjects();
+
 	std::vector<Handle(AIS_InteractiveObject)> selectedObjects;
 	myContext->InitSelected();
 	while (myContext->MoreSelected())
@@ -111,6 +163,7 @@ void View::remove()
 		myContext->Remove(aAis , false);
 	}
 	myContext->UpdateCurrentViewer();
+	dumpDisplayedObjects();
 }
 
 void View::setProjectionType(Graphic3d_Camera::Projection prj)
@@ -201,21 +254,16 @@ void View::setWireframe()
 
 void View::setAxis()
 {
-	gp_Ax2 ax2 = gp_Ax2(gp_Pnt(0 , 0 , 0) , gp_Dir(0 , 0 , 1));
-	Handle(Geom_Axis2Placement) aGeoAxis2Placement = new Geom_Axis2Placement(ax2);
-	Handle(AIS_Trihedron) aisTrihedron = new AIS_Trihedron(aGeoAxis2Placement);
+	// 保留接口但不自动创建 trihedron
+}
 
-	aisTrihedron->SetDatumPartColor(Prs3d_DP_XArrow , Quantity_NOC_RED2);
-	aisTrihedron->SetDatumPartColor(Prs3d_DP_YArrow , Quantity_NOC_GREEN2);
-	aisTrihedron->SetDatumPartColor(Prs3d_DP_ZArrow , Quantity_NOC_BLUE2);
-	aisTrihedron->SetDatumPartColor(Prs3d_DP_XAxis , Quantity_NOC_RED2);
-	aisTrihedron->SetDatumPartColor(Prs3d_DP_YAxis , Quantity_NOC_GREEN2);
-	aisTrihedron->SetDatumPartColor(Prs3d_DP_ZAxis , Quantity_NOC_BLUE2);
-
-	// 显示模式shade在此设置，否则display方法报错
-	//aisTrihedron->SetDatumDisplayMode(Prs3d_DM_Shaded);
-	aisTrihedron->SetDrawArrows(true);
-	myContext->Display(aisTrihedron , 0 , AIS_TrihedronSelectionMode_EntireObject , false);
+void View::ensureViewCubeVisible()
+{
+	if (!aViewCube.IsNull() && !myContext->IsDisplayed(aViewCube))
+	{
+		myContext->Display(aViewCube, Standard_True);
+		myContext->UpdateCurrentViewer();
+	}
 }
 
 void View::setHLR(bool theState)
@@ -339,12 +387,12 @@ void View::activateCursor(const CurrentAction3d theMode)
 	setCursor(*aCursor);
 }
 
-void View::paintEvent(QPaintEvent* event)
+void View::paintEvent(QPaintEvent* /*event*/)
 {
 	myV3dView->Redraw();
 }
 
-void View::resizeEvent(QResizeEvent* event)
+void View::resizeEvent(QResizeEvent* /*event*/)
 {
 	if (!myV3dView.IsNull())
 	{
@@ -356,13 +404,15 @@ void View::mousePressEvent(QMouseEvent* theEvent)
 {
 	myClickPos = Graphic3d_Vec2i(_devPx * theEvent->pos().x() , _devPx * theEvent->pos().y());
 
+	// 转发鼠标按下事件给外部监听（交互工具）
+	emit mousePressSignal(theEvent);
+
 	if (!myV3dView.IsNull())
 	{
 		if (theEvent->button() == Qt::MiddleButton)
 		{
 			myCurrentMode = CurrentAction3d_DynamicPanning;
 		}
-
 		else if (theEvent->button() == Qt::RightButton && theEvent->modifiers() & Qt::ShiftModifier)
 		{
 			if (myIs3dView)
@@ -395,7 +445,7 @@ void View::mouseReleaseEvent(QMouseEvent* theEvent)
 			}
 			else
 			{
-				myContext->SelectDetected(); // 此代码没有viewcube无法旋转
+				myContext->SelectDetected();
 			}
 		}
 		else if (theEvent->button() == Qt::LeftButton && hasRubberBand)
@@ -407,7 +457,6 @@ void View::mouseReleaseEvent(QMouseEvent* theEvent)
 			else if (theEvent->modifiers() & Qt::ShiftModifier)
 			{
 				myContext->SelectRectangle(myClickPos , aNewPos , myV3dView , AIS_SelectionScheme_Add);
-
 			}
 			else if (!(theEvent->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier)))
 			{
@@ -425,6 +474,9 @@ void View::mouseReleaseEvent(QMouseEvent* theEvent)
 
 void View::mouseMoveEvent(QMouseEvent* theEvent)
 {
+	// 转发鼠标移动事件
+	emit mouseMoveSignal(theEvent);
+
 	const Graphic3d_Vec2i aNewPos(_devPx * theEvent->pos().x() , _devPx * theEvent->pos().y());
 	if (!myV3dView.IsNull())
 	{
@@ -499,3 +551,22 @@ void View::initCursors()
 	if (!rotCursor)
 		rotCursor = new QCursor(QPixmap(":/icons/icons/cursor_rotate.png"));
 }
+
+void View::dumpDisplayedObjects()
+{
+	// 调试输出当前显示对象数量和类型（检查 viewcube 是否在列中）
+	AIS_ListOfInteractive list;
+	myContext->DisplayedObjects(list);
+	qDebug() << "dumpDisplayedObjects: count =" << list.Extent();
+
+	for (AIS_ListOfInteractive::Iterator it(list); it.More(); it.Next())
+	{
+		const Handle(AIS_InteractiveObject)& obj = it.Value();
+		bool isViewCube = !Handle(AIS_ViewCube)::DownCast(obj).IsNull();
+		bool isTrihedron = !Handle(AIS_Trihedron)::DownCast(obj).IsNull();
+		qDebug() << "  obj ptr =" << (quintptr)obj.get()
+		         << ", isViewCube =" << isViewCube
+		         << ", isTrihedron =" << isTrihedron;
+	}
+}
+

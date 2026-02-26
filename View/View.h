@@ -4,6 +4,7 @@
 #include <QMouseEvent>
 #include <QApplication>
 #include <QPainter>
+#include <QKeyEvent> // 新增：为 keyPressEvent 提供声明
 
 #include "Geom_Axis2Placement.hxx"
 
@@ -66,6 +67,11 @@ class View :public QWidget
 
 signals:
 	void selectionChanged();
+	// 新增这两个信号
+	void mouseMoveSignal(QMouseEvent* event);
+	void keyPressSignal(QKeyEvent* event);
+	// 新增：鼠标按下（左键用于绘图工具接收点）
+	void mousePressSignal(QMouseEvent* event);
 
 public:
 	View(const Handle(AIS_InteractiveContext)& theContext, bool theIs3dView = true, QWidget* theParent = nullptr);
@@ -73,7 +79,9 @@ public:
 	virtual void init();
 	virtual QPaintEngine* paintEngine() const;
 
+	// 移除 "用户对象"（保留 viewcube / trihedron / rubberband 等 UI 装饰）
 	void removeAll();
+
 	void remove();
 	void setProjectionType(Graphic3d_Camera::Projection prj = Graphic3d_Camera::Projection_Orthographic);
 	void fitAll();
@@ -99,6 +107,12 @@ public:
 	void setEnvironmentMap(const QString& fileName);
 	void setTransparency(double aTranspValue);
 
+	// 确保 viewcube 可见（外部可在显示新对象后调用）
+	void ensureViewCubeVisible();
+
+	// 调试用：打印当前上下文中显示对象（如果只用于调试，可用 #ifndef NDEBUG 包裹实现/调用）
+	void dumpDisplayedObjects();
+
 	const Handle(V3d_View)& getView() const 
 	{ 
 		return myV3dView; 
@@ -116,6 +130,7 @@ protected:
 	virtual void mouseReleaseEvent(QMouseEvent*) override;
 	virtual void mouseMoveEvent(QMouseEvent*) override;
 	virtual void wheelEvent(QWheelEvent*) override;
+	virtual void keyPressEvent(QKeyEvent* event) override; // 新增：声明 keyPressEvent
 
 private:
 	void initCursors();
@@ -125,6 +140,7 @@ private:
 	Handle(V3d_View) myV3dView;
 	Handle(AIS_InteractiveContext)  myContext;
 	Handle(AIS_ViewCube)  aViewCube;
+	Handle(AIS_Trihedron) aisTrihedron; // 可为空
 	Handle(AIS_RubberBand) myRubberBand;
 
 	CurrentAction3d myCurrentMode;
@@ -134,4 +150,5 @@ private:
 	bool myIsShadowsEnabled;
 	bool myIsReflectionsEnabled;
 	bool myIsAntialiasingEnabled;
+
 };
