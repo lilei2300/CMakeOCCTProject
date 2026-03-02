@@ -24,7 +24,7 @@ std::unique_ptr<ICommand> CommandRegistry::createCommandInstance(const std::stri
     return nullptr;
 }
 
-//列出所有注册的命令及其元数据
+//建立命令菜单（包含元数据和命令名称），供UI使用
 std::vector<std::pair<std::string, CommandMeta>> CommandRegistry::listCommands() const {
     std::vector<std::pair<std::string, CommandMeta>> out;
     out.reserve(factories_.size());
